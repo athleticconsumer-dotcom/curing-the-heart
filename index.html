@@ -1066,10 +1066,11 @@ function notesBlock(b){const ns=bx(b.id).notes||[];
   const item=(n,i)=>noteEdit&&noteEdit.book===b.id&&noteEdit.i===i
     ?`<div class="note-item"><textarea id="ne-${b.id}">${esc(n.t)}</textarea><div class="dua-actions" style="align-items:center"><label class="src" for="nep-${b.id}">Page</label><input type="number" id="nep-${b.id}" style="width:70px" value="${n.p||""}"><button class="btn primary" data-act="notesave" data-book="${b.id}" data-i="${i}">Save</button><button class="btn ghost" data-act="notecancel">Cancel</button></div></div>`
     :`<div class="note-item"><div class="note-top">${n.p?`<button class="chipbtn" ${pdfHave[b.id]?`data-act="read" data-book="${b.id}" data-p="${n.p}"`:"disabled"}>p. ${n.p}</button>`:""}<span class="src">${n.d?parseDay(n.d).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""}</span></div><p>${esc(n.t)}</p><div class="note-acts"><button class="linkbtn" data-act="noteedit" data-book="${b.id}" data-i="${i}">Edit</button><button class="linkbtn" data-act="notedel" data-book="${b.id}" data-i="${i}">Delete</button></div></div>`;
-  return `<div class="notes"><h3>My notes</h3>${ns.length?ns.map(item).join(""):`<div class="src">No notes yet. Write down what you want to keep from this book.</div>`}
+  return `<div class="notes" id="notesBox"><h3>My notes</h3>${ns.length?ns.map(item).join(""):`<div class="src">No notes yet. Write down what you want to keep from this book.</div>`}
   <div class="note-new"><textarea id="nn-${b.id}" placeholder="What stayed with you from today's pages?"></textarea><div class="dua-actions" style="align-items:center"><label class="src" for="nnp-${b.id}">Page</label><input type="number" id="nnp-${b.id}" style="width:70px" placeholder="opt."><button class="btn primary" data-act="noteadd" data-book="${b.id}">Add note</button></div></div></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act,id=t.dataset.book,i=parseInt(t.dataset.i,10);
   if(a==="noteadd"){const txt=($("#nn-"+id)||{}).value||"";if(!txt.trim())return;const pg=parseInt(($("#nnp-"+id)||{}).value,10);const x=bx(id);x.notes=(x.notes||[]).concat([{t:txt.trim(),p:pg>0?pg:null,d:dayKey(new Date())}]);renderLibrary();persistBook(id)}
+  if(a==="gonotes"){const n=$("#notesBox");if(n)n.scrollIntoView({behavior:"smooth",block:"start"})}
   if(a==="noteedit"){noteEdit={book:id,i};renderLibrary()}
   if(a==="notecancel"){noteEdit=null;renderLibrary()}
   if(a==="notesave"){const x=bx(id),txt=($("#ne-"+id)||{}).value||"",pg=parseInt(($("#nep-"+id)||{}).value,10);if(!txt.trim())return;x.notes[i]=Object.assign({},x.notes[i],{t:txt.trim(),p:pg>0?pg:null});noteEdit=null;renderLibrary();persistBook(id)}
@@ -1083,7 +1084,7 @@ function renderLibrary(){
   if(booksFresh)BOOKS.forEach(b=>{if(b.seedDone&&(!books[b.id]||!Object.keys(books[b.id]).length)){const d={};for(let i=1;i<=b.seedDone;i++)d[i]="from study notes";books[b.id]=d;persistBook(b.id)}});
   if(booksFresh)BOOKS.forEach(b=>{if(b.seedNotes&&bx(b.id).notes===undefined){bx(b.id).notes=b.seedNotes.map(n=>({p:n.p,t:n.t,d:dayKey(new Date())}));persistBook(b.id)}});
   const b=BOOKS.find(x=>x.id===libOpen);
-  if(b){box.innerHTML=`<button class="btn ghost" data-act="libback" style="justify-self:start">‹ All books</button><article class="book">${b.sessions?sessionBookDetail(b):pageBookDetail(b)}${notesBlock(b)}</article>`;return}
+  if(b){box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><button class="btn ghost" data-act="libback">‹ All books</button><button class="btn" data-act="gonotes">My notes (${(bx(b.id).notes||[]).length}) ↓</button></div><article class="book">${b.sessions?sessionBookDetail(b):pageBookDetail(b)}${notesBlock(b)}</article>`;return}
   box.innerHTML=`<div class="src">Tap a book to open it.</div>`+BOOKS.map(b=>{const [pct,line]=bookLine(b);
     return `<button class="booktile" data-act="libopen" data-book="${b.id}"><div class="spine sm"><span>${esc(b.ar)}</span></div><span class="bt"><b>${esc(b.title)}</b><small>${esc(b.author)}</small><span class="bar"><i style="width:${pct}%"></i></span><small>${esc(line)}</small></span></button>`}).join("");
 }
